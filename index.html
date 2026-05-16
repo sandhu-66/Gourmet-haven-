@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gourmet Haven - Restaurant Menu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#d4af37',
+                        secondary: '#8b4513',
+                        accent: '#f5f5dc',
+                        dark: '#2c1810'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;500&display=swap');
+        
+        body { font-family: 'Poppins', sans-serif; background-color: #fff9f0; }
+        .menu-item { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .menu-item:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .category-active { border-bottom: 3px solid #d4af37; color: #d4af37; font-weight: bold; }
+        .hero-bg {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover; background-position: center;
+        }
+        .price-tag { background: linear-gradient(to right, #d4af37, #8b4513); color: white; }
+        .sticky-header { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        #cart-sidebar { transition: transform 0.3s ease-in-out; }
+        .cart-open { transform: translateX(0) !important; }
+        
+        /* Admin Scrollbar */
+        .admin-scroll::-webkit-scrollbar { width: 6px; }
+        .admin-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-gray-800 relative">
+
+    <!-- ================= CUSTOMER VIEW ================= -->
+    <div id="customer-view">
+        <!-- Header -->
+        <header class="sticky-header shadow-md">
+            <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-utensils text-primary text-3xl"></i>
+                    <h1 class="text-2xl font-bold font-playfair">Gourmet Haven</h1>
+                </div>
+                <nav class="hidden md:flex space-x-8">
+                    <button onclick="scrollToSection('home')" class="font-medium hover:text-primary transition-colors">Home</button>
+                    <button onclick="scrollToSection('menu')" class="font-medium hover:text-primary transition-colors">Menu</button>
+                    <button onclick="scrollToSection('about')" class="font-medium hover:text-primary transition-colors">About</button>
+                    <button onclick="scrollToSection('contact')" class="font-medium hover:text-primary transition-colors">Contact</button>
+                </nav>
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleCart()" class="relative p-2 rounded-full hover:bg-gray-100 transition-colors">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-primary text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Cart Sidebar -->
+        <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-full md:w-96 bg-white shadow-2xl transform translate-x-full z-50 flex flex-col">
+            <div class="p-6 bg-dark text-white flex justify-between items-center">
+                <h2 class="text-2xl font-playfair font-bold">Your Order</h2>
+                <button onclick="toggleCart()" class="text-white hover:text-primary transition-colors"><i class="fas fa-times text-2xl"></i></button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+            <div class="p-6 bg-gray-50 border-t border-gray-200">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="font-bold text-lg">Total:</span>
+                    <span id="cart-total" class="font-bold text-xl text-secondary">₹0</span>
+                </div>
+                <div class="mb-4">
+                    <input type="text" id="customer-name-cart" placeholder="Your Name" class="w-full px-3 py-2 border rounded mb-2 text-sm outline-none">
+                    <input type="tel" id="customer-phone-cart" placeholder="Mobile Number" class="w-full px-3 py-2 border rounded text-sm outline-none">
+                </div>
+                <button onclick="checkout()" class="w-full bg-primary hover:bg-yellow-600 text-dark font-bold py-3 px-6 rounded-lg transition-colors">
+                    Place Order
+                </button>
+            </div>
+        </div>
+        <div id="cart-overlay" onclick="toggleCart()" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+
+        <!-- Hero Section -->
+        <section id="home" class="hero-bg text-white py-32">
+            <div class="container mx-auto px-4 text-center">
+                <h2 class="text-5xl md:text-7xl font-playfair font-bold mb-6">Authentic Indian Flavors</h2>
+                <p class="text-xl md:text-2xl mb-8 max-w-2xl mx-auto">Experience the rich heritage of Indian cuisine, crafted with aromatic spices and traditional recipes.</p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <button onclick="scrollToSection('menu')" class="bg-primary hover:bg-yellow-600 text-dark font-bold py-3 px-8 rounded-full text-lg transition-all transform hover:scale-105">View Our Menu</button>
+                    <button onclick="scrollToSection('contact')" class="border-2 border-white hover:bg-white hover:text-dark font-bold py-3 px-8 rounded-full text-lg transition-all">Reserve Table</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Menu Section -->
+        <section id="menu" class="py-16 bg-accent">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-playfair font-bold mb-4">Our Grand Menu</h2>
+                    <p class="text-lg max-w-2xl mx-auto">A culinary journey through India with 100 exquisite delicacies.</p>
+                </div>
+                <div class="flex flex-wrap justify-center gap-4 mb-12" id="filter-buttons">
+                    <button onclick="filterMenu('all', this)" class="category-active px-6 py-2 rounded-full font-medium transition-colors">All Items</button>
+                    <button onclick="filterMenu('starters', this)" class="px-6 py-2 rounded-full font-medium hover:text-primary transition-colors">Starters</button>
+                    <button onclick="filterMenu('mains', this)" class="px-6 py-2 rounded-full font-medium hover:text-primary transition-colors">Main Course</button>
+                    <button onclick="filterMenu('sweets', this)" class="px-6 py-2 rounded-full font-medium hover:text-primary transition-colors">Sweets</button>
+                    <button onclick="filterMenu('beverages', this)" class="px-6 py-2 rounded-full font-medium hover:text-primary transition-colors">Beverages</button>
+                </div>
+                <div id="menu-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-16 bg-white">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-col md:flex-row items-center gap-12">
+                    <div class="md:w-1/2">
+                        <div class="bg-gray-200 rounded-xl overflow-hidden shadow-lg h-80 relative">
+                            <img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Indian Food" class="object-cover w-full h-full">
+                        </div>
+                    </div>
+                    <div class="md:w-1/2">
+                        <h2 class="text-4xl font-playfair font-bold mb-6">Our Story</h2>
+                        <p class="text-lg mb-6">Located in the heart of Siliguri, Gourmet Haven brings the grand royal feasts of India directly to your table. Our chefs specialize in authentic regional delicacies, blending centuries-old traditions with modern presentation.</p>
+                        <p class="text-lg mb-8">Every spice is handpicked, and every dish is prepared fresh to ensure a mesmerizing dining experience that you will cherish forever.</p>
+                        <div class="grid grid-cols-2 gap-6">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-award text-primary text-2xl"></i>
+                                <div>
+                                    <h4 class="font-bold">Premium Quality</h4>
+                                    <p class="text-sm text-gray-600">Authentic Spices</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-leaf text-primary text-2xl"></i>
+                                <div>
+                                    <h4 class="font-bold">Pure & Fresh</h4>
+                                    <p class="text-sm text-gray-600">Farm to Table</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-16 bg-accent">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-playfair font-bold mb-4">Visit Us</h2>
+                </div>
+                <div class="flex flex-col md:flex-row gap-12 max-w-6xl mx-auto">
+                    <div class="md:w-1/2">
+                        <div class="bg-white rounded-xl p-8 shadow-lg h-full">
+                            <h3 class="text-2xl font-bold mb-6">Contact Information</h3>
+                            <div class="space-y-6">
+                                <div class="flex items-start space-x-4"><i class="fas fa-map-marker-alt text-primary text-2xl mt-1"></i><div><h4 class="font-bold text-lg">Address</h4><p class="text-gray-600">Near Vega Circle<br>Siliguri, West Bengal - 734003</p></div></div>
+                                <div class="flex items-start space-x-4"><i class="fas fa-phone text-primary text-2xl mt-1"></i><div><h4 class="font-bold text-lg">Phone</h4><p class="text-gray-600">8158850562</p></div></div>
+                                <div class="flex items-start space-x-4"><i class="fas fa-clock text-primary text-2xl mt-1"></i><div><h4 class="font-bold text-lg">Opening Hours</h4><p class="text-gray-600">Monday - Thursday: 5pm - 10pm<br>Friday - Saturday: 5pm - 11pm<br>Sunday: 4pm - 9pm</p></div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2">
+                        <div class="bg-white rounded-xl p-8 shadow-lg">
+                            <h3 class="text-2xl font-bold mb-6">Make a Reservation</h3>
+                            <form class="space-y-4" onsubmit="handleReservation(event)">
+                                <div><label class="block text-sm font-medium mb-1">Name</label><input type="text" id="res-name" required class="w-full px-4 py-2 border rounded-lg outline-none"></div>
+                                <div><label class="block text-sm font-medium mb-1">Mobile Number</label><input type="tel" id="res-phone" required pattern="[0-9]{10}" class="w-full px-4 py-2 border rounded-lg outline-none"></div>
+                                <div><label class="block text-sm font-medium mb-1">Date & Time</label><input type="datetime-local" id="res-date" required class="w-full px-4 py-2 border rounded-lg outline-none"></div>
+                                <div><label class="block text-sm font-medium mb-1">Guests</label>
+                                    <select id="res-guests" class="w-full px-4 py-2 border rounded-lg outline-none">
+                                        <option>1 Person</option><option>2 People</option><option>3 People</option><option>4 People</option><option>5+ People</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="w-full bg-primary hover:bg-yellow-600 text-dark font-bold py-3 px-6 rounded-lg mt-4">Book Table</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-dark text-white py-8 text-center">
+            <p>&copy; 2024 Gourmet Haven. All Rights Reserved. | <button onclick="showLogin()" class="text-primary hover:underline ml-2"><i class="fas fa-cog"></i> Admin Login</button></p>
+        </footer>
+    </div>
+
+    <!-- ================= LOGIN SCREEN (Hidden by default) ================= -->
+    <div id="login-view" class="hidden h-screen w-full bg-accent flex items-center justify-center">
+        <div class="bg-white p-8 rounded-xl shadow-2xl max-w-md w-full">
+            <div class="text-center mb-8">
+                <i class="fas fa-lock text-primary text-4xl mb-4"></i>
+                <h2 class="text-2xl font-playfair font-bold text-dark">Admin Access</h2>
+                <p class="text-gray-500 text-sm">Please enter your credentials to continue</p>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Login ID</label>
+                    <input type="text" id="admin-id" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="admin-pass" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all">
+                </div>
+                <div class="flex gap-4">
+                    <button type="button" onclick="cancelLogin()" class="w-1/3 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-3 px-4 rounded-lg transition-colors">Cancel</button>
+                    <button type="submit" class="w-2/3 bg-primary hover:bg-yellow-600 text-dark font-bold py-3 px-4 rounded-lg transition-colors shadow-md">Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= ADMIN VIEW (Hidden by default) ================= -->
+    <div id="admin-view" class="hidden h-screen bg-gray-100 flex flex-col md:flex-row">
+        <!-- Sidebar -->
+        <div class="w-full md:w-64 bg-dark text-white flex flex-col">
+            <div class="p-6 border-b border-gray-700 flex justify-between items-center">
+                <h2 class="text-2xl font-playfair font-bold text-primary">Admin Panel</h2>
+                <button onclick="logoutAdmin()" class="text-white hover:text-red-400" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+            <nav class="flex-1 p-4 space-y-2">
+                <button onclick="showAdminTab('dashboard')" class="w-full text-left px-4 py-3 rounded-lg bg-gray-800 text-white hover:bg-gray-700 transition" id="tab-dashboard"><i class="fas fa-chart-line w-6"></i> Dashboard</button>
+                <button onclick="showAdminTab('menu')" class="w-full text-left px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 transition" id="tab-menu"><i class="fas fa-utensils w-6"></i> Menu Manager</button>
+                <button onclick="showAdminTab('orders')" class="w-full text-left px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 transition" id="tab-orders"><i class="fas fa-receipt w-6"></i> Orders</button>
+                <button onclick="showAdminTab('reservations')" class="w-full text-left px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 transition" id="tab-reservations"><i class="fas fa-calendar-alt w-6"></i> Reservations</button>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="bg-white shadow p-4 flex justify-between items-center">
+                <h2 id="admin-title" class="text-xl font-bold">Dashboard Overview</h2>
+                <button onclick="clearDatabase()" class="text-sm bg-red-100 text-red-600 px-3 py-1 rounded hover:bg-red-200">Reset Local Database</button>
+            </header>
+
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 p-6 admin-scroll">
+                
+                <!-- Dashboard Tab -->
+                <div id="panel-dashboard" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-lg shadow border-l-4 border-blue-500">
+                            <h3 class="text-gray-500 text-sm">Total Orders</h3>
+                            <p class="text-3xl font-bold" id="stat-orders">0</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow border-l-4 border-green-500">
+                            <h3 class="text-gray-500 text-sm">Total Revenue</h3>
+                            <p class="text-3xl font-bold" id="stat-revenue">₹0</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow border-l-4 border-yellow-500">
+                            <h3 class="text-gray-500 text-sm">Pending Reservations</h3>
+                            <p class="text-3xl font-bold" id="stat-reservations">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Menu Tab -->
+                <div id="panel-menu" class="hidden space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h3 class="font-bold mb-4">Add New Dish</h3>
+                        <form onsubmit="addMenuItem(event)" class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+                            <div><label class="text-xs text-gray-500">Dish Name</label><input type="text" id="add-name" required class="w-full border rounded p-2 text-sm"></div>
+                            <div><label class="text-xs text-gray-500">Price (₹)</label><input type="number" id="add-price" required class="w-full border rounded p-2 text-sm"></div>
+                            <div><label class="text-xs text-gray-500">Category</label>
+                                <select id="add-category" class="w-full border rounded p-2 text-sm">
+                                    <option value="starters">Starters</option><option value="mains">Main Course</option><option value="sweets">Sweets</option><option value="beverages">Beverages</option>
+                                </select>
+                            </div>
+                            <div><label class="text-xs text-gray-500">Type</label>
+                                <select id="add-type" class="w-full border rounded p-2 text-sm"><option value="Veg">Veg</option><option value="Non-Veg">Non-Veg</option></select>
+                            </div>
+                            <button type="submit" class="bg-primary text-white font-bold py-2 px-4 rounded">Add Item</button>
+                        </form>
+                    </div>
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <table class="min-w-full text-left text-sm whitespace-nowrap">
+                            <thead class="bg-gray-50 border-b">
+                                <tr><th class="px-6 py-3">Name</th><th class="px-6 py-3">Category</th><th class="px-6 py-3">Price</th><th class="px-6 py-3">Status</th><th class="px-6 py-3">Action</th></tr>
+                            </thead>
+                            <tbody id="admin-menu-table" class="divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Orders Tab -->
+                <div id="panel-orders" class="hidden">
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <table class="min-w-full text-left text-sm">
+                            <thead class="bg-gray-50 border-b">
+                                <tr><th class="px-6 py-3">Order ID / Date</th><th class="px-6 py-3">Customer</th><th class="px-6 py-3">Items</th><th class="px-6 py-3">Total</th><th class="px-6 py-3">Status</th></tr>
+                            </thead>
+                            <tbody id="admin-orders-table" class="divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reservations Tab -->
+                <div id="panel-reservations" class="hidden">
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <table class="min-w-full text-left text-sm whitespace-nowrap">
+                            <thead class="bg-gray-50 border-b">
+                                <tr><th class="px-6 py-3">Name & Phone</th><th class="px-6 py-3">Date & Time</th><th class="px-6 py-3">Guests</th><th class="px-6 py-3">Status</th><th class="px-6 py-3">Actions</th></tr>
+                            </thead>
+                            <tbody id="admin-res-table" class="divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Script: Database, Authentication & Logic -->
+    <script>
+        // --- 1. LOCAL DATABASE SETUP (LocalStorage) ---
+        
+        // 100 Indian Dishes
+        const defaultMenuItems = [
+            { id: 1, name: "Paneer Tikka", price: 280, category: "starters", type: "Veg", available: true },
+            { id: 2, name: "Punjabi Samosa (2 pcs)", price: 80, category: "starters", type: "Veg", available: true },
+            { id: 3, name: "Aloo Tikki Chaat", price: 120, category: "starters", type: "Veg", available: true },
+            { id: 4, name: "Hara Bhara Kebab", price: 220, category: "starters", type: "Veg", available: true },
+            { id: 5, name: "Onion Bhaji", price: 150, category: "starters", type: "Veg", available: true },
+            { id: 6, name: "Gobi 65", price: 190, category: "starters", type: "Veg", available: true },
+            { id: 7, name: "Mushroom Tikka", price: 260, category: "starters", type: "Veg", available: true },
+            { id: 8, name: "Chilli Paneer Dry", price: 250, category: "starters", type: "Veg", available: true },
+            { id: 9, name: "Crispy Corn", price: 180, category: "starters", type: "Veg", available: true },
+            { id: 10, name: "Dahi Ke Kebab", price: 240, category: "starters", type: "Veg", available: true },
+            { id: 11, name: "Veg Manchurian Dry", price: 210, category: "starters", type: "Veg", available: true },
+            { id: 12, name: "Tandoori Soya Chaap", price: 230, category: "starters", type: "Veg", available: true },
+            { id: 13, name: "Chicken Tikka", price: 320, category: "starters", type: "Non-Veg", available: true },
+            { id: 14, name: "Tandoori Chicken (Half)", price: 380, category: "starters", type: "Non-Veg", available: true },
+            { id: 15, name: "Chicken 65", price: 290, category: "starters", type: "Non-Veg", available: true },
+            { id: 16, name: "Mutton Seekh Kebab", price: 420, category: "starters", type: "Non-Veg", available: true },
+            { id: 17, name: "Fish Tikka", price: 450, category: "starters", type: "Non-Veg", available: true },
+            { id: 18, name: "Amritsari Fish Fry", price: 430, category: "starters", type: "Non-Veg", available: true },
+            { id: 19, name: "Chicken Lollipop", price: 280, category: "starters", type: "Non-Veg", available: true },
+            { id: 20, name: "Chilli Chicken Dry", price: 310, category: "starters", type: "Non-Veg", available: true },
+            { id: 21, name: "Prawns Koliwada", price: 490, category: "starters", type: "Non-Veg", available: true },
+            { id: 22, name: "Reshmi Kebab", price: 340, category: "starters", type: "Non-Veg", available: true },
+            { id: 23, name: "Chicken Malai Tikka", price: 350, category: "starters", type: "Non-Veg", available: true },
+            { id: 24, name: "Mutton Shami Kebab", price: 440, category: "starters", type: "Non-Veg", available: true },
+            { id: 25, name: "Egg Pakora", price: 160, category: "starters", type: "Non-Veg", available: true },
+            { id: 26, name: "Paneer Butter Masala", price: 320, category: "mains", type: "Veg", available: true },
+            { id: 27, name: "Kadai Paneer", price: 310, category: "mains", type: "Veg", available: true },
+            { id: 28, name: "Palak Paneer", price: 290, category: "mains", type: "Veg", available: true },
+            { id: 29, name: "Dal Makhani", price: 240, category: "mains", type: "Veg", available: true },
+            { id: 30, name: "Dal Tadka", price: 190, category: "mains", type: "Veg", available: true },
+            { id: 31, name: "Malai Kofta", price: 330, category: "mains", type: "Veg", available: true },
+            { id: 32, name: "Mix Veg Curry", price: 250, category: "mains", type: "Veg", available: true },
+            { id: 33, name: "Bhindi Masala", price: 220, category: "mains", type: "Veg", available: true },
+            { id: 34, name: "Aloo Gobi", price: 210, category: "mains", type: "Veg", available: true },
+            { id: 35, name: "Chana Masala", price: 230, category: "mains", type: "Veg", available: true },
+            { id: 36, name: "Rajma Masala", price: 230, category: "mains", type: "Veg", available: true },
+            { id: 37, name: "Baingan Bharta", price: 220, category: "mains", type: "Veg", available: true },
+            { id: 38, name: "Mushroom Masala", price: 280, category: "mains", type: "Veg", available: true },
+            { id: 39, name: "Navratan Korma", price: 310, category: "mains", type: "Veg", available: true },
+            { id: 40, name: "Butter Chicken", price: 390, category: "mains", type: "Non-Veg", available: true },
+            { id: 41, name: "Chicken Tikka Masala", price: 380, category: "mains", type: "Non-Veg", available: true },
+            { id: 42, name: "Kadai Chicken", price: 360, category: "mains", type: "Non-Veg", available: true },
+            { id: 43, name: "Mutton Rogan Josh", price: 480, category: "mains", type: "Non-Veg", available: true },
+            { id: 44, name: "Mutton Korma", price: 490, category: "mains", type: "Non-Veg", available: true },
+            { id: 45, name: "Chicken Saagwala", price: 370, category: "mains", type: "Non-Veg", available: true },
+            { id: 46, name: "Laal Maas", price: 510, category: "mains", type: "Non-Veg", available: true },
+            { id: 47, name: "Goan Fish Curry", price: 460, category: "mains", type: "Non-Veg", available: true },
+            { id: 48, name: "Prawn Masala", price: 520, category: "mains", type: "Non-Veg", available: true },
+            { id: 49, name: "Egg Curry", price: 220, category: "mains", type: "Non-Veg", available: true },
+            { id: 50, name: "Keema Matar", price: 450, category: "mains", type: "Non-Veg", available: true },
+            { id: 51, name: "Chicken Dum Biryani", price: 380, category: "mains", type: "Non-Veg", available: true },
+            { id: 52, name: "Mutton Biryani", price: 450, category: "mains", type: "Non-Veg", available: true },
+            { id: 53, name: "Veg Biryani", price: 290, category: "mains", type: "Veg", available: true },
+            { id: 54, name: "Steamed Basmati Rice", price: 140, category: "mains", type: "Veg", available: true },
+            { id: 55, name: "Jeera Rice", price: 160, category: "mains", type: "Veg", available: true },
+            { id: 56, name: "Peas Pulao", price: 190, category: "mains", type: "Veg", available: true },
+            { id: 57, name: "Kashmiri Pulao", price: 240, category: "mains", type: "Veg", available: true },
+            { id: 58, name: "Butter Naan", price: 60, category: "mains", type: "Veg", available: true },
+            { id: 59, name: "Garlic Naan", price: 80, category: "mains", type: "Veg", available: true },
+            { id: 60, name: "Tandoori Roti", price: 30, category: "mains", type: "Veg", available: true },
+            { id: 61, name: "Butter Roti", price: 40, category: "mains", type: "Veg", available: true },
+            { id: 62, name: "Lachha Paratha", price: 70, category: "mains", type: "Veg", available: true },
+            { id: 63, name: "Aloo Kulcha", price: 90, category: "mains", type: "Veg", available: true },
+            { id: 64, name: "Paneer Kulcha", price: 110, category: "mains", type: "Veg", available: true },
+            { id: 65, name: "Roomali Roti", price: 50, category: "mains", type: "Veg", available: true },
+            { id: 66, name: "Gulab Jamun (2 pcs)", price: 90, category: "sweets", type: "Veg", available: true },
+            { id: 67, name: "Rasgulla (2 pcs)", price: 80, category: "sweets", type: "Veg", available: true },
+            { id: 68, name: "Rasmalai (2 pcs)", price: 120, category: "sweets", type: "Veg", available: true },
+            { id: 69, name: "Gajar Ka Halwa", price: 150, category: "sweets", type: "Veg", available: true },
+            { id: 70, name: "Moong Dal Halwa", price: 160, category: "sweets", type: "Veg", available: true },
+            { id: 71, name: "Kesar Phirni", price: 130, category: "sweets", type: "Veg", available: true },
+            { id: 72, name: "Rabri", price: 140, category: "sweets", type: "Veg", available: true },
+            { id: 73, name: "Malpua with Rabri", price: 180, category: "sweets", type: "Veg", available: true },
+            { id: 74, name: "Jalebi (200g)", price: 100, category: "sweets", type: "Veg", available: true },
+            { id: 75, name: "Kulfi Falooda", price: 160, category: "sweets", type: "Veg", available: true },
+            { id: 76, name: "Shahi Tukda", price: 170, category: "sweets", type: "Veg", available: true },
+            { id: 77, name: "Mysore Pak", price: 140, category: "sweets", type: "Veg", available: true },
+            { id: 78, name: "Sandesh (2 pcs)", price: 90, category: "sweets", type: "Veg", available: true },
+            { id: 79, name: "Kaju Katli (4 pcs)", price: 120, category: "sweets", type: "Veg", available: true },
+            { id: 80, name: "Motichoor Ladoo (2 pcs)", price: 80, category: "sweets", type: "Veg", available: true },
+            { id: 81, name: "Rajbhog (2 pcs)", price: 110, category: "sweets", type: "Veg", available: true },
+            { id: 82, name: "Cham Cham (2 pcs)", price: 100, category: "sweets", type: "Veg", available: true },
+            { id: 83, name: "Vanilla Ice Cream", price: 80, category: "sweets", type: "Veg", available: true },
+            { id: 84, name: "Mango Ice Cream", price: 100, category: "sweets", type: "Veg", available: true },
+            { id: 85, name: "Paan Shot", price: 60, category: "sweets", type: "Veg", available: true },
+            { id: 86, name: "Masala Chai", price: 50, category: "beverages", type: "Veg", available: true },
+            { id: 87, name: "Filter Coffee", price: 70, category: "beverages", type: "Veg", available: true },
+            { id: 88, name: "Sweet Lassi", price: 110, category: "beverages", type: "Veg", available: true },
+            { id: 89, name: "Mango Lassi", price: 130, category: "beverages", type: "Veg", available: true },
+            { id: 90, name: "Salted Lassi", price: 100, category: "beverages", type: "Veg", available: true },
+            { id: 91, name: "Masala Chaas", price: 80, category: "beverages", type: "Veg", available: true },
+            { id: 92, name: "Jal Jeera", price: 70, category: "beverages", type: "Veg", available: true },
+            { id: 93, name: "Aam Panna", price: 90, category: "beverages", type: "Veg", available: true },
+            { id: 94, name: "Thandai", price: 140, category: "beverages", type: "Veg", available: true },
+            { id: 95, name: "Fresh Lime Soda", price: 90, category: "beverages", type: "Veg", available: true },
+            { id: 96, name: "Cold Coffee with Ice Cream", price: 160, category: "beverages", type: "Veg", available: true },
+            { id: 97, name: "Badam Milk", price: 120, category: "beverages", type: "Veg", available: true },
+            { id: 98, name: "Virgin Mojito", price: 150, category: "beverages", type: "Veg", available: true },
+            { id: 99, name: "Rose Milk", price: 100, category: "beverages", type: "Veg", available: true },
+            { id: 100, name: "Mineral Water (1L)", price: 40, category: "beverages", type: "Veg", available: true }
+        ];
+
+        // Initialize Database
+        function initDB() {
+            if (!localStorage.getItem('restaurant_menu')) {
+                localStorage.setItem('restaurant_menu', JSON.stringify(defaultMenuItems));
+            }
+            if (!localStorage.getItem('restaurant_orders')) {
+                localStorage.setItem('restaurant_orders', JSON.stringify([]));
+            }
+            if (!localStorage.getItem('restaurant_reservations')) {
+                localStorage.setItem('restaurant_reservations', JSON.stringify([]));
+            }
+        }
+
+        const getMenu = () => JSON.parse(localStorage.getItem('restaurant_menu'));
+        const getOrders = () => JSON.parse(localStorage.getItem('restaurant_orders'));
+        const getReservations = () => JSON.parse(localStorage.getItem('restaurant_reservations'));
+
+        initDB();
+
+        // --- 2. AUTHENTICATION LOGIC ---
+        function showLogin() {
+            document.getElementById('customer-view').classList.add('hidden');
+            document.getElementById('login-view').classList.remove('hidden');
+        }
+
+        function cancelLogin() {
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('customer-view').classList.remove('hidden');
+            document.getElementById('admin-id').value = '';
+            document.getElementById('admin-pass').value = '';
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const id = document.getElementById('admin-id').value;
+            const pass = document.getElementById('admin-pass').value;
+
+            // Authentication Check
+            if (id === '@@@7872' && pass === 'sandhya7872') {
+                document.getElementById('login-view').classList.add('hidden');
+                document.getElementById('admin-view').classList.remove('hidden');
+                renderAdminDashboard();
+                
+                // Clear fields
+                document.getElementById('admin-id').value = '';
+                document.getElementById('admin-pass').value = '';
+            } else {
+                alert('Invalid Login ID or Password. Please try again.');
+            }
+        }
+
+        function logoutAdmin() {
+            document.getElementById('admin-view').classList.add('hidden');
+            document.getElementById('customer-view').classList.remove('hidden');
+            renderMenu(); // refresh menu incase admin changed it
+        }
+
+        // --- 3. CUSTOMER VIEW LOGIC ---
+        let cart = [];
+
+        function renderMenu(filter = 'all') {
+            const container = document.getElementById('menu-container');
+            container.innerHTML = '';
+            let items = getMenu();
+
+            const filteredItems = filter === 'all' ? items : items.filter(item => item.category === filter);
+
+            filteredItems.forEach(item => {
+                if(!item.available) return; // Don't show out of stock
+                const typeColor = item.type === 'Veg' ? 'text-green-600 border-green-600' : 'text-red-600 border-red-600';
+                container.innerHTML += `
+                    <div class="menu-item bg-white rounded-xl overflow-hidden shadow-md flex flex-col justify-between">
+                        <div class="p-5">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="text-lg font-bold font-playfair pr-2">${item.name}</h3>
+                                <span class="price-tag px-3 py-1 rounded-full font-bold text-sm">₹${item.price}</span>
+                            </div>
+                            <div class="mt-4 flex items-center justify-between">
+                                <span class="text-xs font-semibold px-2 py-1 border rounded ${typeColor}">${item.type}</span>
+                                <button onclick="addToCart(${item.id})" class="bg-primary hover:bg-yellow-600 text-white px-4 py-1.5 rounded-full text-sm">Add +</button>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function filterMenu(category, btnElement) {
+            const buttons = document.getElementById('filter-buttons').children;
+            for(let btn of buttons) { btn.className = 'px-6 py-2 rounded-full font-medium hover:text-primary transition-colors'; }
+            if(btnElement) btnElement.className = 'category-active px-6 py-2 rounded-full font-medium transition-colors';
+            renderMenu(category);
+        }
+
+        function addToCart(id) {
+            const menu = getMenu();
+            const item = menu.find(i => i.id === id);
+            const existing = cart.find(i => i.id === id);
+            if (existing) existing.qty += 1;
+            else cart.push({ ...item, qty: 1 });
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items');
+            let total = 0, count = 0;
+            container.innerHTML = '';
+            
+            cart.forEach((item, index) => {
+                total += item.price * item.qty;
+                count += item.qty;
+                container.innerHTML += `
+                    <div class="flex justify-between items-center bg-gray-50 p-2 rounded">
+                        <div><p class="font-bold text-sm">${item.name}</p><p class="text-xs">₹${item.price} x ${item.qty}</p></div>
+                        <button onclick="cart[${index}].qty--; if(cart[${index}].qty==0) cart.splice(${index},1); updateCartUI();" class="px-2 bg-gray-200 rounded">-</button>
+                    </div>`;
+            });
+            document.getElementById('cart-count').innerText = count;
+            document.getElementById('cart-total').innerText = '₹' + total;
+        }
+
+        function toggleCart() {
+            document.getElementById('cart-sidebar').classList.toggle('cart-open');
+            document.getElementById('cart-overlay').classList.toggle('hidden');
+        }
+
+        function checkout() {
+            if(cart.length === 0) return alert("Cart is empty!");
+            const name = document.getElementById('customer-name-cart').value || "Guest";
+            const phone = document.getElementById('customer-phone-cart').value || "N/A";
+            
+            const orders = getOrders();
+            const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            
+            const newOrder = {
+                id: 'ORD' + Date.now().toString().slice(-6),
+                date: new Date().toLocaleString(),
+                customer: name,
+                phone: phone,
+                items: cart,
+                total: total,
+                status: 'Pending'
+            };
+            
+            orders.unshift(newOrder); // Add to top
+            localStorage.setItem('restaurant_orders', JSON.stringify(orders));
+            
+            alert(`Order Placed Successfully! Order ID: ${newOrder.id}`);
+            cart = [];
+            updateCartUI();
+            toggleCart();
+        }
+
+        function handleReservation(e) {
+            e.preventDefault();
+            const reservations = getReservations();
+            const newRes = {
+                id: 'RES' + Date.now().toString().slice(-4),
+                name: document.getElementById('res-name').value,
+                phone: document.getElementById('res-phone').value,
+                date: document.getElementById('res-date').value,
+                guests: document.getElementById('res-guests').value,
+                status: 'Pending'
+            };
+            reservations.push(newRes);
+            localStorage.setItem('restaurant_reservations', JSON.stringify(reservations));
+            alert("Reservation Requested Successfully! We will confirm shortly.");
+            e.target.reset();
+        }
+
+        // --- 4. ADMIN VIEW LOGIC ---
+        function showAdminTab(tab) {
+            ['dashboard', 'menu', 'orders', 'reservations'].forEach(t => {
+                document.getElementById(`panel-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).className = 'w-full text-left px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-700 transition';
+            });
+            document.getElementById(`panel-${tab}`).classList.remove('hidden');
+            document.getElementById(`tab-${tab}`).className = 'w-full text-left px-4 py-3 rounded-lg bg-gray-800 text-white transition';
+            
+            const titles = {dashboard: 'Dashboard Overview', menu: 'Manage Menu Items', orders: 'Recent Orders', reservations: 'Table Reservations'};
+            document.getElementById('admin-title').innerText = titles[tab];
+        }
+
+        function renderAdminDashboard() {
+            const orders = getOrders();
+            const res = getReservations();
+            
+            // Stats
+            document.getElementById('stat-orders').innerText = orders.length;
+            document.getElementById('stat-revenue').innerText = '₹' + orders.reduce((sum, o) => sum + o.total, 0);
+            document.getElementById('stat-reservations').innerText = res.filter(r => r.status === 'Pending').length;
+
+            // Menu Table
+            const menuTable = document.getElementById('admin-menu-table');
+            menuTable.innerHTML = '';
+            getMenu().forEach(item => {
+                const statusBadge = item.available 
+                    ? `<span class="px-2 py-1 bg-green-100 text-green-700 rounded text-xs">Available</span>`
+                    : `<span class="px-2 py-1 bg-red-100 text-red-700 rounded text-xs">Out of Stock</span>`;
+                
+                menuTable.innerHTML += `
+                    <tr>
+                        <td class="px-6 py-4 font-medium">${item.name} <br><span class="text-xs text-gray-400">${item.type}</span></td>
+                        <td class="px-6 py-4 capitalize">${item.category}</td>
+                        <td class="px-6 py-4">
+                            ₹${item.price} 
+                            <button onclick="editPrice(${item.id})" class="ml-2 text-blue-500 hover:underline text-xs" title="Edit Price"><i class="fas fa-edit"></i> Edit</button>
+                        </td>
+                        <td class="px-6 py-4 cursor-pointer" onclick="toggleItemStatus(${item.id})">${statusBadge}</td>
+                        <td class="px-6 py-4 text-red-500 cursor-pointer hover:underline" onclick="deleteMenuItem(${item.id})">Delete</td>
+                    </tr>`;
+            });
+
+            // Orders Table
+            const ordersTable = document.getElementById('admin-orders-table');
+            ordersTable.innerHTML = '';
+            orders.forEach(order => {
+                let itemsList = order.items.map(i => `${i.qty}x ${i.name}`).join(', ');
+                ordersTable.innerHTML += `
+                    <tr>
+                        <td class="px-6 py-4"><b>${order.id}</b><br><span class="text-xs text-gray-500">${order.date}</span></td>
+                        <td class="px-6 py-4">${order.customer}<br><span class="text-xs">${order.phone}</span></td>
+                        <td class="px-6 py-4 max-w-xs truncate" title="${itemsList}">${itemsList}</td>
+                        <td class="px-6 py-4 font-bold">₹${order.total}</td>
+                        <td class="px-6 py-4">
+                            <select onchange="updateOrderStatus('${order.id}', this.value)" class="border p-1 text-xs rounded">
+                                <option value="Pending" ${order.status==='Pending'?'selected':''}>Pending</option>
+                                <option value="Preparing" ${order.status==='Preparing'?'selected':''}>Preparing</option>
+                                <option value="Completed" ${order.status==='Completed'?'selected':''}>Completed</option>
+                            </select>
+                        </td>
+                    </tr>`;
+            });
+
+            // Reservations Table
+            const resTable = document.getElementById('admin-res-table');
+            resTable.innerHTML = '';
+            res.forEach(r => {
+                let badge = r.status === 'Pending' ? 'bg-yellow-100 text-yellow-700' : (r.status === 'Accepted' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700');
+                
+                // Add Delete button if Rejected
+                let actionButtons = r.status === 'Pending' ? `
+                    <button onclick="updateResStatus('${r.id}', 'Accepted')" class="text-green-600 hover:underline">Accept</button>
+                    <button onclick="updateResStatus('${r.id}', 'Rejected')" class="text-red-600 hover:underline">Reject</button>
+                ` : `
+                    <span class="text-gray-400 mr-2">Done</span>
+                    ${r.status === 'Rejected' ? `<button onclick="deleteReservation('${r.id}')" class="text-red-500 hover:text-red-700 text-sm" title="Delete Reservation"><i class="fas fa-trash"></i></button>` : ''}
+                `;
+
+                resTable.innerHTML += `
+                    <tr>
+                        <td class="px-6 py-4 font-medium">${r.name}<br><span class="text-xs text-gray-500">${r.phone}</span></td>
+                        <td class="px-6 py-4">${r.date.replace('T', ' ')}</td>
+                        <td class="px-6 py-4">${r.guests}</td>
+                        <td class="px-6 py-4"><span class="px-2 py-1 rounded text-xs ${badge}">${r.status}</span></td>
+                        <td class="px-6 py-4 space-x-2">${actionButtons}</td>
+                    </tr>`;
+            });
+        }
+
+        // Admin Menu Actions
+        function addMenuItem(e) {
+            e.preventDefault();
+            let menu = getMenu();
+            let newItem = {
+                id: Date.now(),
+                name: document.getElementById('add-name').value,
+                price: parseInt(document.getElementById('add-price').value),
+                category: document.getElementById('add-category').value,
+                type: document.getElementById('add-type').value,
+                available: true
+            };
+            menu.push(newItem);
+            localStorage.setItem('restaurant_menu', JSON.stringify(menu));
+            e.target.reset();
+            renderAdminDashboard();
+        }
+
+        function toggleItemStatus(id) {
+            let menu = getMenu();
+            let item = menu.find(i => i.id === id);
+            item.available = !item.available;
+            localStorage.setItem('restaurant_menu', JSON.stringify(menu));
+            renderAdminDashboard();
+        }
+
+        function editPrice(id) {
+            let menu = getMenu();
+            let item = menu.find(i => i.id === id);
+            let newPrice = prompt(`Enter new price for ${item.name}:`, item.price);
+            
+            if (newPrice !== null && newPrice.trim() !== "" && !isNaN(newPrice)) {
+                item.price = parseInt(newPrice);
+                localStorage.setItem('restaurant_menu', JSON.stringify(menu));
+                renderAdminDashboard();
+            } else if (newPrice !== null) {
+                alert("Please enter a valid number for the price.");
+            }
+        }
+
+        function deleteMenuItem(id) {
+            if(confirm("Are you sure you want to delete this dish?")) {
+                let menu = getMenu().filter(i => i.id !== id);
+                localStorage.setItem('restaurant_menu', JSON.stringify(menu));
+                renderAdminDashboard();
+            }
+        }
+
+        // Admin Order/Res Actions
+        function updateOrderStatus(id, status) {
+            let orders = getOrders();
+            let order = orders.find(o => o.id === id);
+            order.status = status;
+            localStorage.setItem('restaurant_orders', JSON.stringify(orders));
+        }
+
+        function updateResStatus(id, status) {
+            let res = getReservations();
+            let r = res.find(i => i.id === id);
+            r.status = status;
+            localStorage.setItem('restaurant_reservations', JSON.stringify(res));
+            renderAdminDashboard();
+        }
+
+        // NEW: Delete Rejected Reservation
+        function deleteReservation(id) {
+            if(confirm("Are you sure you want to completely delete this rejected reservation?")) {
+                let res = getReservations().filter(r => r.id !== id);
+                localStorage.setItem('restaurant_reservations', JSON.stringify(res));
+                renderAdminDashboard();
+            }
+        }
+
+        // Utility to clear local DB during testing
+        function clearDatabase() {
+            if(confirm("WARNING: This will delete ALL Orders, Reservations, and custom Menu items. It will restore the default 100 items. Proceed?")) {
+                localStorage.removeItem('restaurant_menu');
+                localStorage.removeItem('restaurant_orders');
+                localStorage.removeItem('restaurant_reservations');
+                initDB();
+                renderAdminDashboard();
+                alert("Database Reset Successfully!");
+            }
+        }
+
+        // Init App
+        window.onload = () => {
+            scrollToSection('home');
+            
+            let currentMenu = getMenu();
+            if(currentMenu.length < 10) {
+                 localStorage.setItem('restaurant_menu', JSON.stringify(defaultMenuItems));
+            }
+            
+            renderMenu('all');
+        };
+        function scrollToSection(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+    </script>
+</body>
+</html>
